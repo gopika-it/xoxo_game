@@ -219,10 +219,9 @@
     updateStatus();
   }
 
-  function updateStatus(msg) {
-    statusEl.textContent = msg || `Player ${current}'s turn`;
-  }
-
+function updateStatus(msg) {
+    statusEl.textContent = msg || `It's Player ${current}'s turn!`;
+}
   function getWinner(b) {
     for (const line of WIN_LINES) {
       const [a, c, d] = line;
