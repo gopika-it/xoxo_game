@@ -220,7 +220,7 @@
   }
 
 function updateStatus(msg) {
-    statusEl.textContent = msg || `It's Player ${current}'s turn!`;
+   statusEl.textContent = msg || `It's Player ${current}'s turn. Make your move!`;
 }
   function getWinner(b) {
     for (const line of WIN_LINES) {
