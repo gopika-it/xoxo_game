@@ -149,15 +149,54 @@
     [0,4,8],[2,4,6]
   ];
 
+  const STORAGE_KEY = 'xoxo_game_scores';
+
   const boardEl = document.getElementById('board');
   const statusEl = document.getElementById('status');
   const modeBtn = document.getElementById('mode');
-  const scores = { X: 0, O: 0, D: 0 };
+
+  // Load saved scores from localStorage
+  function loadScores() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+
+      if (
+        saved &&
+        ['X', 'O', 'D'].every(
+          key => Number.isSafeInteger(saved[key]) && saved[key] >= 0
+        )
+      ) {
+        return saved;
+      }
+    } catch (error) {
+      console.error('Unable to load saved scores:', error);
+    }
+
+    return { X: 0, O: 0, D: 0 };
+  }
+
+  const scores = loadScores();
+
+  // Update scoreboard
+  function updateScoreboard() {
+    document.getElementById('scoreX').textContent = scores.X;
+    document.getElementById('scoreO').textContent = scores.O;
+    document.getElementById('scoreD').textContent = scores.D;
+  }
+
+  // Save scores to localStorage
+  function saveScores() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(scores));
+    } catch (error) {
+      console.error('Unable to save scores:', error);
+    }
+  }
 
   let board, current, gameOver, vsComputer = false;
 
-  // Build cells once
   const cells = [];
+
   for (let i = 0; i < 9; i++) {
     const btn = document.createElement('button');
     btn.className = 'cell';
@@ -170,11 +209,13 @@
     board = Array(9).fill(null);
     current = 'X';
     gameOver = false;
+
     cells.forEach(c => {
       c.textContent = '';
       c.className = 'cell';
       c.disabled = false;
     });
+
     updateStatus();
   }
 
@@ -185,16 +226,18 @@
   function getWinner(b) {
     for (const line of WIN_LINES) {
       const [a, c, d] = line;
+
       if (b[a] && b[a] === b[c] && b[a] === b[d]) {
         return { player: b[a], line };
       }
     }
+
     return null;
   }
 
   function handleMove(i) {
     if (gameOver || board[i]) return;
-    if (vsComputer && current === 'O') return; // block clicks during computer turn
+    if (vsComputer && current === 'O') return;
 
     place(i);
 
@@ -210,20 +253,33 @@
     cells[i].disabled = true;
 
     const result = getWinner(board);
+
     if (result) {
       gameOver = true;
-      result.line.forEach(idx => cells[idx].classList.add('win'));
+
+      result.line.forEach(idx => {
+        cells[idx].classList.add('win');
+      });
+
       scores[result.player]++;
-      document.getElementById('score' + result.player).textContent = scores[result.player];
-      updateStatus(`🎉 Player ${result.player} wins!`);
+
+      saveScores();
+      updateScoreboard();
+
+      updateStatus(`Player ${result.player} wins!`);
+
       cells.forEach(c => c.disabled = true);
       return;
     }
 
     if (board.every(Boolean)) {
       gameOver = true;
+
       scores.D++;
-      document.getElementById('scoreD').textContent = scores.D;
+
+      saveScores();
+      updateScoreboard();
+
       updateStatus("It's a draw!");
       return;
     }
@@ -232,55 +288,90 @@
     updateStatus();
   }
 
-  // Minimax: computer plays O
+  // Minimax algorithm for computer opponent
   function minimax(b, player) {
     const w = getWinner(b);
+
     if (w) return w.player === 'O' ? 10 : -10;
     if (b.every(Boolean)) return 0;
 
     const scoresList = [];
+
     for (let i = 0; i < 9; i++) {
       if (!b[i]) {
         b[i] = player;
-        scoresList.push(minimax(b, player === 'O' ? 'X' : 'O'));
+
+        scoresList.push(
+          minimax(b, player === 'O' ? 'X' : 'O')
+        );
+
         b[i] = null;
       }
     }
-    return player === 'O' ? Math.max(...scoresList) : Math.min(...scoresList);
+
+    return player === 'O'
+      ? Math.max(...scoresList)
+      : Math.min(...scoresList);
   }
 
   function computerMove() {
     if (gameOver) return;
-    let bestScore = -Infinity, bestMove = null;
+
+    let bestScore = -Infinity;
+    let bestMove = null;
+
     for (let i = 0; i < 9; i++) {
       if (!board[i]) {
         board[i] = 'O';
+
         const s = minimax(board, 'X');
+
         board[i] = null;
-        if (s > bestScore) { bestScore = s; bestMove = i; }
+
+        if (s > bestScore) {
+          bestScore = s;
+          bestMove = i;
+        }
       }
     }
-    if (bestMove !== null) place(bestMove);
+
+    if (bestMove !== null) {
+      place(bestMove);
+    }
   }
 
-  document.getElementById('restart').addEventListener('click', startRound);
+  document.getElementById('restart')
+    .addEventListener('click', startRound);
 
   modeBtn.addEventListener('click', () => {
     vsComputer = !vsComputer;
-    modeBtn.textContent = vsComputer ? 'Mode: vs Computer' : 'Mode: 2 Players';
+
+    modeBtn.textContent = vsComputer
+      ? 'Mode: vs Computer'
+      : 'Mode: 2 Players';
+
     modeBtn.classList.toggle('active', vsComputer);
+
     startRound();
   });
 
-  document.getElementById('resetScore').addEventListener('click', () => {
-    scores.X = scores.O = scores.D = 0;
-    document.getElementById('scoreX').textContent = 0;
-    document.getElementById('scoreO').textContent = 0;
-    document.getElementById('scoreD').textContent = 0;
-    startRound();
-  });
+  document.getElementById('resetScore')
+    .addEventListener('click', () => {
 
+      scores.X = 0;
+      scores.O = 0;
+      scores.D = 0;
+
+      saveScores();
+      updateScoreboard();
+
+      startRound();
+    });
+
+  // Restore saved scores when the page loads
+  updateScoreboard();
   startRound();
+
 </script>
 </body>
 </html>
