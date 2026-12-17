@@ -53,6 +53,31 @@ Open `index.html` in your browser.
 ## Deployment
 
 The application is deployed using **Render**.
+## Technical Overview
+
+XOXO Game is a browser-based Tic-Tac-Toe application built with core web technologies. It provides an interactive two-player experience with real-time game-state updates and automated result detection.
+
+## Core Functionality
+
+- **Turn Management:** Alternates between Player X and Player O.
+- **Win Detection:** Evaluates horizontal, vertical and diagonal winning combinations.
+- **Draw Detection:** Identifies completed games without a winning combination.
+- **Game State Management:** Tracks player moves and prevents occupied cells from being selected.
+- **Game Reset:** Resets the board and initializes a new game.
+
+## Application Architecture
+
+The application follows a lightweight client-side architecture:
+
+- **Presentation Layer:** HTML and CSS for structure and interface design.
+- **Logic Layer:** JavaScript for player interactions, game state and result evaluation.
+- **Runtime:** Web browser.
+
+## Deployment
+
+The application is deployed on Render.
+
+**Live Application:** https://xoxo-game-83i6.onrender.com
 
 ## Author
 
